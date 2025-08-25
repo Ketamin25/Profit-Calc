@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Winamax — Miles/турнир и бонусы RD1–RD5 + Nitro EV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{--bg:#fafafa;--card:#fff;--bd:#e5e7eb;--muted:#6b7280;--txt:#111827}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,Arial,sans-serif;background:var(--bg);margin:24px;color:var(--txt)}
+  h1{margin:0 0 12px} h3{margin:0 0 8px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0}
+  label{display:flex;flex-direction:column;gap:6px;font-size:14px}
+  input,select{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);min-width:120px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+  .grid12{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:1000px){ .grid12{grid-template-columns:1fr} }
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd)}
+  th,td{border:1px solid var(--bd);padding:8px 10px;text-align:center}
+  th{background:#f3f4f6}
+  .muted{color:var(--muted);font-size:13px}
+  details{margin-top:12px} summary{cursor:pointer;font-weight:600}
+  .mono{font-variant-numeric:tabular-nums}
+  /* Ваш объём — половина ширины на десктопе (не критично, но оставим) */
+  .half{width:100%}
+
+  /* Плотные строки объёма */
+  .volWrap{margin-top:6px}
+  .volRow{display:grid;grid-template-columns:auto 220px;gap:12px;align-items:center;margin:6px 0}
+  .volRow .right{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+  .volRow .right .num{min-width:70px;text-align:right}
+  .bold{font-weight:700}
+
+  /* Nitro EV */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+  .kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+  .kpi b{display:block;font-size:13px;color:#555;margin-bottom:4px}
+  .kpi span{font-size:18px;font-weight:700}
+  .gridNitro{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Winamax — Miles/турнир и бонусы (RD1–RD5)</h1>
+
+<div class="row">
+  <label>Статус (для миль/игру)
+    <select id="status">
+      <option value="RD1">RD1 — ×6.00</option>
+      <option value="RD2">RD2 — ×6.25</option>
+      <option value="RD3">RD3 — ×6.50</option>
+      <option value="RD4">RD4 — ×6.75</option>
+      <option value="RD5" selected>RD5 — ×7.00</option>
+    </select>
+  </label>
+
+  <label>Лимит в шаблонах
+    <select id="limit">
+      <option value="25">€25</option>
+      <option value="50">€50</option>
+      <option value="100" selected>€100</option>
+    </select>
+  </label>
+
+  <label>Рейк
+    <select id="rakePct">
+      <option value="7" selected>7%</option>
+      <option value="8">8%</option>
+    </select>
+  </label>
+
+  <label><input id="esPlus" type="checkbox" checked> Испания 26+ (+25% к € бонусов)</label>
+</div>
+
+<!-- СЛОТЫ 1–2 -->
+<div class="grid12">
+  <div class="card">
+    <h3>Miles за 1 турнир (по выбранному статусу)</h3>
+    <table>
+      <thead><tr><th>Лимит</th><th>Rake €</th><th>Miles/турнир</th></tr></thead>
+      <tbody id="milesRows"></tbody>
+    </table>
+  </div>
+
+  <div class="card" id="tplCard">
+    <h3>Шаблонные бонусы по КАЖДОМУ статусу (игры на выбранном лимите)</h3>
+    <div class="muted" id="bonusNote"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Статус</th>
+          <th>Бонус 1 (мили → €)</th>
+          <th>Игр на лимите</th>
+          <th>Бонус 2 (мили → €)</th>
+          <th>Игр на лимите</th>
+          <th>Итого € за оба</th>
+        </tr>
+      </thead>
+      <tbody id="tplRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- СЛОТЫ 3–4 в одной строке: слева Объём, справа Nitro EV -->
+<div class="grid12">
+  <div class="card half">
+    <h3>Ваш объём → сколько миль придёт</h3>
+    <div class="row">
+      <label>€25 — турниров
+        <input id="t25" type="number" placeholder="">
+      </label>
+      <label>€50 — турниров
+        <input id="t50" type="number" placeholder="">
+      </label>
+      <label>€100 — турниров
+        <input id="t100" type="number" placeholder="">
+      </label>
+    </div>
+
+    <div class="volWrap" id="volMiles"></div>
+
+    <!-- однострочный калькулятор -->
+    <div class="row" style="margin-top:8px">
+      <label style="flex-direction:row;gap:8px;align-items:center">
+        <select id="calcStake">
+          <option value="25">€25</option>
+          <option value="50">€50</option>
+          <option value="100" selected>€100</option>
+        </select>
+        <input id="tph" type="number" placeholder="tour/h">
+        <input id="hours" type="number" placeholder="hours">
+        <input id="calcOut" type="number" placeholder="Итого" readonly>
+      </label>
+    </div>
+    <div class="muted">Подсказка: mini-калькулятор в строке выше считает <b>tour/h × hours</b> и показывает итог турниров. В «Ваш объём» значения не подставляются автоматически.</div>
+  </div>
+
+  <!-- Nitro EV справа -->
+  <div class="card" id="nitroCard">
+    <h3>Nitro EV (Winamax) — авто-калькулятор (EV отдельно от Rake/Rakeback)</h3>
+
+    <div class="row">
+      <!-- Лимит и рейк берутся из общих селектов #limit и #rakePct -->
+      <label>ChipEV
+        <input id="ne_ce" type="number" value="26" step="0.01" />
+      </label>
+      <label>Турниров
+        <input id="ne_N" type="number" value="100000" step="100" />
+      </label>
+      <label>% x1000 в пуле
+        <input id="ne_p1000" type="number" value="100" min="0" max="100" step="0.1" />
+      </label>
+      <label>% TOP-джекпота в пуле
+        <input id="ne_ptop" type="number" value="0" min="0" max="100" step="0.1" />
+      </label>
+      <label>Рейкбек, %
+        <input id="ne_rb" type="number" value="0" min="0" max="100" step="0.1" />
+      </label>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b>EV/игру</b><span id="ne_evGame">—</span></div>
+      <div class="kpi"><b>PoolEV (только EV)</b><span id="ne_poolEv">—</span></div>
+      <div class="kpi"><b>Rake (∑ B · Rake%)</b><span id="ne_rakeTotal">—</span></div>
+      <div class="kpi"><b>Rakeback (Rake · RB%)</b><span id="ne_rbTotal">—</span></div>
+      <div class="kpi"><b>Суммарный профит = EV + RB</b><span id="ne_sumProfit">—</span></div>
+    </div>
+
+    <details>
+      <summary>Формула и параметры (развернуть)</summary>
+      <div class="muted" id="ne_formula_text"></div>
+      <div class="gridNitro">
+        <div class="card" id="ne_diag_avgs"></div>
+        <div class="card" id="ne_diag_weights"></div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Курс обмена — под спойлер -->
+<details>
+  <summary>Курс обмена миль → €</summary>
+  <div class="card" style="margin-top:8px">
+    <div class="muted">По умолчанию: <b>€5 000 = 333 330 миль</b>.</div>
+    <div class="row">
+      <label>€ за X миль
+        <input id="eurX" type="number" value="5000" step="100">
+      </label>
+      <label>X миль
+        <input id="milesX" type="number" value="333330" step="1000">
+      </label>
+    </div>
+    <div id="rateInfo" class="muted"></div>
+  </div>
+</details>
+
+<!-- Формула под спойлером -->
+<details>
+  <summary>Формула миль и константа</summary>
+  <div class="muted">Miles = <b>CONST</b> × (Buy-in × Rake%) × Multiplier.</div>
+  <div class="row" style="margin-top:8px">
+    <label>CONST
+      <input id="kconst" type="number" value="4" step="0.01">
+    </label>
+  </div>
+</details>
+
+<script>
+  /* ====== Мили/Шаблоны ====== */
+  const STATUS = {
+    RD1:{name:'RD1',mult:6.00,b1:{miles:200000,eurFR:500},  b2:{miles:100000,eurFR:500}},
+    RD2:{name:'RD2',mult:6.25,b1:{miles:350000,eurFR:1000}, b2:{miles:250000,eurFR:1000}},
+    RD3:{name:'RD3',mult:6.50,b1:{miles:700000,eurFR:2000}, b2:{miles:500000,eurFR:2000}},
+    RD4:{name:'RD4',mult:6.75,b1:{miles:1300000,eurFR:4000},b2:{miles:1000000,eurFR:4000}},
+    RD5:{name:'RD5',mult:7.00,b1:{miles:2500000,eurFR:8000},b2:{miles:1500000,eurFR:8000}}
+  };
+  const fmt=(n,d=0)=>Number(n??0).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const no = v => (v===''||v===null||isNaN(Number(v)))?0:Number(v);
+
+  function milesPerGame(buyin,rakePct,kconst,mult){
+    const rakeEur = buyin * (rakePct/100);
+    return kconst * rakeEur * mult;
+  }
+
+  function recalc(){
+    const st     = STATUS[document.getElementById('status').value];
+    const limSel = Number(document.getElementById('limit').value);
+    const rakePct= Number(document.getElementById('rakePct').value);
+    const kconst = Number(document.getElementById('kconst').value);
+    const esPlus = document.getElementById('esPlus').checked;
+
+    // Miles/турнир
+    const mp25  = milesPerGame(25,  rakePct, kconst, st.mult);
+    const mp50  = milesPerGame(50,  rakePct, kconst, st.mult);
+    const mp100 = milesPerGame(100, rakePct, kconst, st.mult);
+    document.getElementById('milesRows').innerHTML =
+      `<tr><td>€25</td><td class="mono">${fmt(25*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp25,2)}</b></td></tr>
+       <tr><td>€50</td><td class="mono">${fmt(50*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp50,2)}</b></td></tr>
+       <tr><td>€100</td><td class="mono">${fmt(100*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp100,2)}</b></td></tr>`;
+
+    // Шаблонные бонусы
+    document.getElementById('bonusNote').textContent =
+      `Игры считаются на €${limSel} при рейке ${rakePct}% и CONST=${kconst}. `+
+      (esPlus?'Показаны суммы для ES 26+ (+25%).':'Показаны суммы FR.');
+    const tpl=[];
+    for(const key of ['RD1','RD2','RD3','RD4','RD5']){
+      const s = STATUS[key];
+      const mpg = milesPerGame(limSel, rakePct, kconst, s.mult);
+      const b1e = s.b1.eurFR * (esPlus?1.25:1);
+      const b2e = s.b2.eurFR * (esPlus?1.25:1);
+      tpl.push(`<tr>
+        <td><b>${s.name}</b> (×${s.mult.toFixed(2)})</td>
+        <td class="mono">${fmt(s.b1.miles)} → €${fmt(b1e)}</td>
+        <td class="mono">${mpg>0?fmt(s.b1.miles/mpg):'—'}</td>
+        <td class="mono">${fmt(s.b2.miles)} → €${fmt(b2e)}</td>
+        <td class="mono">${mpg>0?fmt(s.b2.miles/mpg):'—'}</td>
+        <td class="mono">€${fmt(b1e+b2e)}</td>
+      </tr>`);
+    }
+    document.getElementById('tplRows').innerHTML = tpl.join('');
+
+    // Ваш объём
+    const t25=no(document.getElementById('t25').value);
+    const t50=no(document.getElementById('t50').value);
+    const t100=no(document.getElementById('t100').value);
+    const miles25=t25*mp25, miles50=t50*mp50, miles100=t100*mp100;
+    const rows=[];
+    rows.push(rowVol('€25:',t25,miles25));
+    rows.push(rowVol('€50:',t50,miles50));
+    rows.push(rowVol('€100:',t100,miles100));
+    const sum=miles25+miles50+miles100;
+    rows.push(`<div class="volRow bold"><div>Итого</div><div class="right"><span class="num mono">${fmt(sum)}</span><span class="mono">миль</span></div></div>`);
+    document.getElementById('volMiles').innerHTML=rows.join('');
+
+    // мини-калькулятор
+    const tph=no(document.getElementById('tph').value);
+    const hrs=no(document.getElementById('hours').value);
+    document.getElementById('calcOut').value=(tph&&hrs)?Math.round(tph*hrs):'';
+
+    // курс (в спойлере)
+    const eurX=no(document.getElementById('eurX')?.value);
+    const milX=no(document.getElementById('milesX')?.value);
+    if(eurX && milX){
+      const perM = milX>0?eurX/milX:0;
+      document.getElementById('rateInfo').textContent =
+        milX>0 ? `Курс сейчас: €${fmt(eurX)} за ${fmt(milX)} миль → €${perM.toFixed(6)} за 1 милю. Ваш объём (${fmt(sum)} миль) ≈ €${fmt(sum*perM,2)}.` : '';
+    }
+
+    // пересчёт Nitro, если меняли лимит/рэйк/и т.п.
+    calculateNitro();
+  }
+
+  function rowVol(label,games,miles){
+    return `<div class="volRow">
+      <div>${label}</div>
+      <div class="right">
+        <span class="mono">игр →</span>
+        <span class="num mono">${fmt(games)}</span>
+        <span class="mono">/</span>
+        <span class="num mono">${fmt(miles)}</span>
+        <span class="mono">миль</span>
+      </div>
+    </div>`;
+  }
+
+  ['status','limit','rakePct','esPlus','kconst','t25','t50','t100','calcStake','tph','hours','eurX','milesX']
+    .forEach(id=>{ const el=document.getElementById(id); if(el){ el.addEventListener('input',recalc); el.addEventListener('change',recalc);} });
+
+  /* ====== Nitro EV (неймспейс ne_*) ====== */
+  const NE_PROBS = {
+    25: [
+      {m:40000, p: 10/1e7,  type:"icm"},
+      {m:1000,  p:100/1e7,  type:"icm"},
+      {m:100,   p:2000/1e7, type:"icm"},
+      {m:50,    p:10000/1e7,type:"icm"},
+      {m:10,    p:150000/1e7,type:"wta"},
+      {m:5,     p:400000/1e7,type:"wta"},
+      {m:4,     p:825000/1e7,type:"wta"},
+      {m:3,     p:2674220/1e7,type:"wta"},
+      {m:2,     p:5938670/1e7,type:"wta"},
+    ],
+    50: [
+      {m:20000, p: 20/1e7,  type:"icm"},
+      {m:1000,  p:100/1e7,  type:"icm"},
+      {m:100,   p:2000/1e7, type:"icm"},
+      {m:50,    p:10000/1e7,type:"icm"},
+      {m:10,    p:150000/1e7,type:"wta"},
+      {m:5,     p:400000/1e7,type:"wta"},
+      {m:4,     p:825000/1e7,type:"wta"},
+      {m:3,     p:2674240/1e7,type:"wta"},
+      {m:2,     p:5938640/1e7,type:"wta"},
+    ],
+    100: [
+      {m:10000, p: 4/1e6,   type:"icm"},
+      {m:1000,  p:20/1e6,   type:"icm"},
+      {m:100,   p:200/1e6,  type:"icm"},
+      {m:50,    p:1000/1e6, type:"icm"},
+      {m:10,    p:15000/1e6,type:"wta"},
+      {m:5,     p:40000/1e6,type:"wta"},
+      {m:4,     p:80000/1e6,type:"wta"},
+      {m:3,     p:262448/1e6,type:"wta"},
+      {m:2,     p:601328/1e6,type:"wta"},
+    ]
+  };
+
+  function ne_payBI(m, type){ return (type==='icm') ? [0.8*m,0.12*m,0.08*m] : [m,0,0]; }
+  function ne_topIndex(){ return 0; }
+  function ne_euro(n){ return n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  function calculateNitro(){
+    const B    = +document.getElementById('limit').value;
+    const CE   = +document.getElementById('ne_ce').value;
+    const N    = +document.getElementById('ne_N').value;
+    const p100 = Math.max(0, Math.min(100, +document.getElementById('ne_p1000').value));
+    const pTop = Math.max(0, Math.min(100, +document.getElementById('ne_ptop').value));
+    const rb   = Math.max(0, Math.min(100, +document.getElementById('ne_rb').value));
+    const rakePct = +document.getElementById('rakePct').value / 100;
+    const S = 300;
+
+    const base = NE_PROBS[B].map(r=>({...r}));
+    for(const r of base){ if(r.m===1000) r.p = r.p * (p100/100); }
+    base[ne_topIndex()].p = base[ne_topIndex()].p * (pTop/100);
+
+    const sumP = base.reduce((s,r)=>s+r.p,0);
+    if(sumP<=0){
+      document.getElementById('ne_evGame').textContent='—';
+      document.getElementById('ne_poolEv').textContent='—';
+      document.getElementById('ne_rakeTotal').textContent='—';
+      document.getElementById('ne_rbTotal').textContent='—';
+      document.getElementById('ne_sumProfit').textContent='—';
+      document.getElementById('ne_formula_text').innerHTML='';
+      document.getElementById('ne_diag_avgs').innerHTML='';
+      document.getElementById('ne_diag_weights').innerHTML='';
+      return;
+    }
+
+    let Avg1=0,Avg2=0,Avg3=0;
+    const lines=[];
+    base.forEach(r=>{
+      const w = r.p/sumP;
+      const [a,b,c]=ne_payBI(r.m,r.type);
+      Avg1+=w*a; Avg2+=w*b; Avg3+=w*c;
+      lines.push(`×${r.m}: вес=${w.toFixed(6)} → ( ${a.toFixed(2)}, ${b.toFixed(2)}, ${c.toFixed(2)} ) BI`);
+    });
+
+    const Win = (S + CE) / (3*S);
+    const W23 = (2*S - CE) / (3*S);
+
+    const EV_BI   = (Win*Avg1 + W23*((Avg2+Avg3)/2) - 1);
+    const EV_game = EV_BI * B;
+    const PoolEV  = EV_game * N;
+
+    const rakePerGame = B * rakePct;
+    const rakeTotal   = rakePerGame * N;
+    const rbTotal     = rakeTotal * (rb/100);
+    const sumProfit   = PoolEV + rbTotal;
+
+    document.getElementById('ne_evGame').textContent    = `${ne_euro(EV_game)} €`;
+    document.getElementById('ne_poolEv').textContent    = `${ne_euro(PoolEV)} €`;
+    document.getElementById('ne_rakeTotal').textContent = `${ne_euro(rakeTotal)} €`;
+    document.getElementById('ne_rbTotal').textContent   = `${ne_euro(rbTotal)} €`;
+    document.getElementById('ne_sumProfit').textContent = `${ne_euro(sumProfit)} €`;
+
+    document.getElementById('ne_formula_text').innerHTML =
+      `Формула EV (в BI): <b>EV_BI = ((S+CE)/(3S)·Avg1 + (2S−CE)/(3S)·(Avg2+Avg3)/2 − 1)</b>, S=300. `+
+      `Деньги: EV€/игру = EV_BI·B, PoolEV = N·EV€/игру. <br>`+
+      `Rake считается отдельно: <b>rake_per_game = B·${(rakePct*100).toFixed(0)}%</b>, `+
+      `<b>Rake_total = rake_per_game·N</b>, `+
+      `<b>Rakeback_total = Rake_total·(RB%)</b>. Итог: <b>Суммарный профит = PoolEV + Rakeback_total</b>.<br>`+
+      `Текущие: Win%=${(Win*100).toFixed(2)}%, Coef(2/3)=${(W23*100).toFixed(2)}%, B=${B}€, CE=${CE}, `+
+      `x1000=${p100.toFixed(2)}%, TOP=${pTop.toFixed(2)}%, RB%=${rb.toFixed(1)}%.`;
+
+    document.getElementById('ne_diag_avgs').innerHTML =
+      `<b>Средние выплаты по пулу (в BI)</b><br>
+       Avg1=${Avg1.toFixed(6)} BI<br>
+       Avg2=${Avg2.toFixed(6)} BI<br>
+       Avg3=${Avg3.toFixed(6)} BI`;
+
+    document.getElementById('ne_diag_weights').innerHTML =
+      `<b>Нормированные веса множителей</b><pre style="white-space:pre-wrap;margin:6px 0 0">${lines.join('\n')}</pre>`;
+  }
+
+  // Слушатели для Nitro и общих контролов
+  ['ne_ce','ne_N','ne_p1000','ne_ptop','ne_rb'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.addEventListener('input',calculateNitro);
+    el.addEventListener('change',calculateNitro);
+  });
+  ['limit','rakePct'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.addEventListener('input',calculateNitro);
+    el.addEventListener('change',calculateNitro);
+  });
+
+  // Первый запуск
+  recalc();
+  calculateNitro();
+</script>
+</body>
+</html>
