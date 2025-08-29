@@ -55,6 +55,9 @@
 
   <label>Лимит в шаблонах
     <select id="limit">
+      <option value="2">€2</option>
+      <option value="5">€5</option>
+      <option value="10">€10</option>
       <option value="25">€25</option>
       <option value="50">€50</option>
       <option value="100" selected>€100</option>
@@ -307,6 +310,39 @@
 
   /* ====== Nitro EV (неймспейс ne_*) ====== */
   const NE_PROBS = {
+    2: [
+      {m:500000, p: 8/1e8,   type:"icm"},
+      {m:1000,   p:100/1e7, type:"icm"},
+      {m:100,    p:2000/1e7,type:"icm"},
+      {m:50,     p:10000/1e7,type:"icm"},
+      {m:10,     p:150000/1e7,type:"wta"},
+      {m:5,      p:400000/1e7,type:"wta"},
+      {m:4,      p:825000/1e7,type:"wta"},
+      {m:3,      p:2674220/1e7,type:"wta"},
+      {m:2,      p:5938670/1e7,type:"wta"},
+    ],
+    5: [
+      {m:200000, p: 2/1e7,   type:"icm"},
+      {m:1000,   p:100/1e7, type:"icm"},
+      {m:100,    p:2000/1e7,type:"icm"},
+      {m:50,     p:10000/1e7,type:"icm"},
+      {m:10,     p:150000/1e7,type:"wta"},
+      {m:5,      p:400000/1e7,type:"wta"},
+      {m:4,      p:825000/1e7,type:"wta"},
+      {m:3,      p:2674220/1e7,type:"wta"},
+      {m:2,      p:5938670/1e7,type:"wta"},
+    ],
+    10: [
+      {m:100000, p: 4/1e7,   type:"icm"},
+      {m:1000,   p:100/1e7, type:"icm"},
+      {m:100,    p:2000/1e7,type:"icm"},
+      {m:50,     p:10000/1e7,type:"icm"},
+      {m:10,     p:150000/1e7,type:"wta"},
+      {m:5,      p:400000/1e7,type:"wta"},
+      {m:4,      p:825000/1e7,type:"wta"},
+      {m:3,      p:2674220/1e7,type:"wta"},
+      {m:2,      p:5938670/1e7,type:"wta"},
+    ],
     25: [
       {m:40000, p: 10/1e7,  type:"icm"},
       {m:1000,  p:100/1e7,  type:"icm"},
