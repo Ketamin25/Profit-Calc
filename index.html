@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
-<title>Winamax — Miles/турнир и бонусы RD1–RD5 + Nitro EV</title>
+<title>Winamax — Miles/турнир и бонусы D1–D5 + Nitro EV</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
   :root{--bg:#fafafa;--card:#fff;--bd:#e5e7eb;--muted:#6b7280;--txt:#111827}
@@ -40,21 +40,24 @@
 </style>
 </head>
 <body>
-<h1>Winamax — Miles/турнир и бонусы (RD1–RD5)</h1>
+<h1>Winamax — Miles/турнир и бонусы (D1–D5)</h1>
 
 <div class="row">
   <label>Статус (для миль/игру)
     <select id="status">
-      <option value="RD1">RD1 — ×6.00</option>
-      <option value="RD2">RD2 — ×6.25</option>
-      <option value="RD3">RD3 — ×6.50</option>
-      <option value="RD4">RD4 — ×6.75</option>
-      <option value="RD5" selected>RD5 — ×7.00</option>
+      <option value="D1">D1 — ×2.00</option>
+      <option value="D2">D2 — ×3.00</option>
+      <option value="D3">D3 — ×4.00</option>
+      <option value="D4">D4 — ×5.00</option>
+      <option value="D5" selected>D5 — ×7.00</option>
     </select>
   </label>
 
   <label>Лимит в шаблонах
     <select id="limit">
+      <option value="2">€2</option>
+      <option value="5">€5</option>
+      <option value="10">€10</option>
       <option value="25">€25</option>
       <option value="50">€50</option>
       <option value="100" selected>€100</option>
@@ -105,6 +108,15 @@
   <div class="card half">
     <h3>Ваш объём → сколько миль придёт</h3>
     <div class="row">
+      <label>€2 — турниров
+        <input id="t2" type="number" placeholder="">
+      </label>
+      <label>€5 — турниров
+        <input id="t5" type="number" placeholder="">
+      </label>
+      <label>€10 — турниров
+        <input id="t10" type="number" placeholder="">
+      </label>
       <label>€25 — турниров
         <input id="t25" type="number" placeholder="">
       </label>
@@ -207,11 +219,11 @@
 <script>
   /* ====== Мили/Шаблоны ====== */
   const STATUS = {
-    RD1:{name:'RD1',mult:6.00,b1:{miles:200000,eurFR:500},  b2:{miles:100000,eurFR:500}},
-    RD2:{name:'RD2',mult:6.25,b1:{miles:350000,eurFR:1000}, b2:{miles:250000,eurFR:1000}},
-    RD3:{name:'RD3',mult:6.50,b1:{miles:700000,eurFR:2000}, b2:{miles:500000,eurFR:2000}},
-    RD4:{name:'RD4',mult:6.75,b1:{miles:1300000,eurFR:4000},b2:{miles:1000000,eurFR:4000}},
-    RD5:{name:'RD5',mult:7.00,b1:{miles:2500000,eurFR:8000},b2:{miles:1500000,eurFR:8000}}
+    D1:{name:'D1',mult:2.00,b1:{miles:900000,eurFR:0},  b2:{miles:100000,eurFR:0}},
+    D2:{name:'D2',mult:3.00,b1:{miles:2000000,eurFR:0}, b2:{miles:200000,eurFR:0}},
+    D3:{name:'D3',mult:4.00,b1:{miles:3500000,eurFR:0}, b2:{miles:300000,eurFR:0}},
+    D4:{name:'D4',mult:5.00,b1:{miles:6000000,eurFR:0}, b2:{miles:400000,eurFR:0}},
+    D5:{name:'D5',mult:7.00,b1:{miles:11000000,eurFR:0},b2:{miles:500000,eurFR:0}}
   };
   const fmt=(n,d=0)=>Number(n??0).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
   const no = v => (v===''||v===null||isNaN(Number(v)))?0:Number(v);
@@ -229,11 +241,17 @@
     const esPlus = document.getElementById('esPlus').checked;
 
     // Miles/турнир
+    const mp2   = milesPerGame(2,   rakePct, kconst, st.mult);
+    const mp5   = milesPerGame(5,   rakePct, kconst, st.mult);
+    const mp10  = milesPerGame(10,  rakePct, kconst, st.mult);
     const mp25  = milesPerGame(25,  rakePct, kconst, st.mult);
     const mp50  = milesPerGame(50,  rakePct, kconst, st.mult);
     const mp100 = milesPerGame(100, rakePct, kconst, st.mult);
     document.getElementById('milesRows').innerHTML =
-      `<tr><td>€25</td><td class="mono">${fmt(25*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp25,2)}</b></td></tr>
+      `<tr><td>€2</td><td class="mono">${fmt(2*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp2,2)}</b></td></tr>
+       <tr><td>€5</td><td class="mono">${fmt(5*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp5,2)}</b></td></tr>
+       <tr><td>€10</td><td class="mono">${fmt(10*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp10,2)}</b></td></tr>
+       <tr><td>€25</td><td class="mono">${fmt(25*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp25,2)}</b></td></tr>
        <tr><td>€50</td><td class="mono">${fmt(50*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp50,2)}</b></td></tr>
        <tr><td>€100</td><td class="mono">${fmt(100*rakePct/100,2)}</td><td class="mono"><b>${fmt(mp100,2)}</b></td></tr>`;
 
@@ -242,7 +260,7 @@
       `Игры считаются на €${limSel} при рейке ${rakePct}% и CONST=${kconst}. `+
       (esPlus?'Показаны суммы для ES 26+ (+25%).':'Показаны суммы FR.');
     const tpl=[];
-    for(const key of ['RD1','RD2','RD3','RD4','RD5']){
+    for(const key of ['D1','D2','D3','D4','D5']){
       const s = STATUS[key];
       const mpg = milesPerGame(limSel, rakePct, kconst, s.mult);
       const b1e = s.b1.eurFR * (esPlus?1.25:1);
@@ -259,15 +277,22 @@
     document.getElementById('tplRows').innerHTML = tpl.join('');
 
     // Ваш объём
+    const t2 =no(document.getElementById('t2').value);
+    const t5 =no(document.getElementById('t5').value);
+    const t10=no(document.getElementById('t10').value);
     const t25=no(document.getElementById('t25').value);
     const t50=no(document.getElementById('t50').value);
     const t100=no(document.getElementById('t100').value);
+    const miles2=t2*mp2, miles5=t5*mp5, miles10=t10*mp10;
     const miles25=t25*mp25, miles50=t50*mp50, miles100=t100*mp100;
     const rows=[];
+    rows.push(rowVol('€2:',t2,miles2));
+    rows.push(rowVol('€5:',t5,miles5));
+    rows.push(rowVol('€10:',t10,miles10));
     rows.push(rowVol('€25:',t25,miles25));
     rows.push(rowVol('€50:',t50,miles50));
     rows.push(rowVol('€100:',t100,miles100));
-    const sum=miles25+miles50+miles100;
+    const sum=miles2+miles5+miles10+miles25+miles50+miles100;
     rows.push(`<div class="volRow bold"><div>Итого</div><div class="right"><span class="num mono">${fmt(sum)}</span><span class="mono">миль</span></div></div>`);
     document.getElementById('volMiles').innerHTML=rows.join('');
 
@@ -302,11 +327,44 @@
     </div>`;
   }
 
-  ['status','limit','rakePct','esPlus','kconst','t25','t50','t100','calcStake','tph','hours','eurX','milesX']
+  ['status','limit','rakePct','esPlus','kconst','t2','t5','t10','t25','t50','t100','calcStake','tph','hours','eurX','milesX']
     .forEach(id=>{ const el=document.getElementById(id); if(el){ el.addEventListener('input',recalc); el.addEventListener('change',recalc);} });
 
   /* ====== Nitro EV (неймспейс ne_*) ====== */
   const NE_PROBS = {
+    2: [
+      {m:500000, p: 10/1e7,  type:"icm"},
+      {m:1000,  p:100/1e7,  type:"icm"},
+      {m:100,   p:2000/1e7, type:"icm"},
+      {m:50,    p:10000/1e7,type:"icm"},
+      {m:10,    p:150000/1e7,type:"wta"},
+      {m:5,     p:400000/1e7,type:"wta"},
+      {m:4,     p:825000/1e7,type:"wta"},
+      {m:3,     p:2674220/1e7,type:"wta"},
+      {m:2,     p:5938670/1e7,type:"wta"},
+    ],
+    5: [
+      {m:200000, p: 10/1e7,  type:"icm"},
+      {m:1000,  p:100/1e7,  type:"icm"},
+      {m:100,   p:2000/1e7, type:"icm"},
+      {m:50,    p:10000/1e7,type:"icm"},
+      {m:10,    p:150000/1e7,type:"wta"},
+      {m:5,     p:400000/1e7,type:"wta"},
+      {m:4,     p:825000/1e7,type:"wta"},
+      {m:3,     p:2674220/1e7,type:"wta"},
+      {m:2,     p:5938670/1e7,type:"wta"},
+    ],
+    10: [
+      {m:100000, p: 10/1e7,  type:"icm"},
+      {m:1000,  p:100/1e7,  type:"icm"},
+      {m:100,   p:2000/1e7, type:"icm"},
+      {m:50,    p:10000/1e7,type:"icm"},
+      {m:10,    p:150000/1e7,type:"wta"},
+      {m:5,     p:400000/1e7,type:"wta"},
+      {m:4,     p:825000/1e7,type:"wta"},
+      {m:3,     p:2674220/1e7,type:"wta"},
+      {m:2,     p:5938670/1e7,type:"wta"},
+    ],
     25: [
       {m:40000, p: 10/1e7,  type:"icm"},
       {m:1000,  p:100/1e7,  type:"icm"},
