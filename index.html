@@ -392,7 +392,7 @@
     const rakePerGame = B * rakePct;
     const rakeTotal   = rakePerGame * N;
     const rbTotal     = rakeTotal * (rb/100);
-    const sumProfit   = PoolEV + rbTotal;
+    const sumProfit   = PoolEV - rakeTotal + rbTotal;
 
     document.getElementById('ne_evGame').textContent    = `${ne_euro(EV_game)} €`;
     document.getElementById('ne_poolEv').textContent    = `${ne_euro(PoolEV)} €`;
@@ -405,7 +405,7 @@
       `Деньги: EV€/игру = EV_BI·B, PoolEV = N·EV€/игру. <br>`+
       `Rake считается отдельно: <b>rake_per_game = B·${(rakePct*100).toFixed(0)}%</b>, `+
       `<b>Rake_total = rake_per_game·N</b>, `+
-      `<b>Rakeback_total = Rake_total·(RB%)</b>. Итог: <b>Суммарный профит = PoolEV + Rakeback_total</b>.<br>`+
+      `<b>Rakeback_total = Rake_total·(RB%)</b>. Итог: <b>Суммарный профит = PoolEV − Rake_total + Rakeback_total</b>.<br>`+
       `Текущие: Win%=${(Win*100).toFixed(2)}%, Coef(2/3)=${(W23*100).toFixed(2)}%, B=${B}€, CE=${CE}, `+
       `x1000=${p100.toFixed(2)}%, TOP=${pTop.toFixed(2)}%, RB%=${rb.toFixed(1)}%.`;
 
