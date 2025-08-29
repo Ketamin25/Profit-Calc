@@ -382,8 +382,12 @@
       lines.push(`×${r.m}: вес=${w.toFixed(6)} → ( ${a.toFixed(2)}, ${b.toFixed(2)}, ${c.toFixed(2)} ) BI`);
     });
 
-    const Win = (S + CE) / (3*S);
-    const W23 = (2*S - CE) / (3*S);
+    // ChipEV needs to be scaled for realistic finish probabilities.
+    // Empirical factor ~2.4 converts chip advantage into win% edge
+    // (see RedParty calculations and previous version).
+    const CE_K = 2.4;
+    const Win = (S + CE_K * CE) / (3 * S);
+    const W23 = (2 * S - CE_K * CE) / (3 * S);
 
     const EV_BI   = (Win*Avg1 + W23*((Avg2+Avg3)/2) - 1);
     const EV_game = EV_BI * B;
@@ -401,7 +405,8 @@
     document.getElementById('ne_sumProfit').textContent = `${ne_euro(sumProfit)} €`;
 
     document.getElementById('ne_formula_text').innerHTML =
-      `Формула EV (в BI): <b>EV_BI = ((S+CE)/(3S)·Avg1 + (2S−CE)/(3S)·(Avg2+Avg3)/2 − 1)</b>, S=300. `+
+      `Формула EV (в BI): <b>EV_BI = ((S+K·CE)/(3S)·Avg1 + (2S−K·CE)/(3S)·(Avg2+Avg3)/2 − 1)</b>, `+
+      `S=300, K=${CE_K}. `+
       `Деньги: EV€/игру = EV_BI·B, PoolEV = N·EV€/игру. <br>`+
       `Rake считается отдельно: <b>rake_per_game = B·${(rakePct*100).toFixed(0)}%</b>, `+
       `<b>Rake_total = rake_per_game·N</b>, `+
